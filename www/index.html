@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synthetic Identity Generator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #121212; color: #f1f1f1; padding: 16px; margin: 0; }
+    h2 { margin-top: 0; color: #4ade80; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    input, button { padding: 10px 14px; border-radius: 8px; border: none; font-size: 16px; }
+    input { background: #1e1e1e; color: #fff; width: 110px; border: 1px solid #333; }
+    button { background: #2563eb; color: white; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #059669; }
+    .card { background: #1e1e1e; border: 1px solid #333; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .row { margin: 4px 0; font-size: 14px; }
+    .label { color: #9ca3af; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h2>Test Identity Generator</h2>
+  <div class="controls">
+    <input type="number" id="count" value="10" min="1" max="5000" />
+    <button onclick="generate()">Generate</button>
+    <button class="secondary" onclick="downloadJSON()">Download JSON</button>
+  </div>
+  <div id="output"></div>
+
+  <script>
+    const firstNames = ["James", "Maria", "David", "Sarah", "Michael", "Elena", "Robert", "Sophia"];
+    const lastNames = ["Baker", "Garcia", "Smith", "Johnson", "Lee", "Martinez", "Brown", "Davis"];
+    const cities = ["Austin, TX", "Miami, FL", "Denver, CO", "Seattle, WA", "Chicago, IL"];
+    const jobs = ["Software Tester", "Chef", "Teacher", "Technician", "Designer", "Analyst"];
+    let currentData = [];
+
+    const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+    const testSSN = () => `${Math.floor(Math.random()*100)+900}-${String(Math.floor(Math.random()*99)+1).padStart(2,'0')}-${String(Math.floor(Math.random()*9999)+1).padStart(4,'0')}`;
+
+    function generate() {
+      const n = Math.min(Number(document.getElementById('count').value) || 10, 5000);
+      currentData = Array.from({ length: n }, (_, i) => {
+        const fn = rand(firstNames), ln = rand(lastNames);
+        return {
+          id: i + 1,
+          name: `${fn} ${ln}`,
+          ssn: testSSN(),
+          dob: `${1960 + Math.floor(Math.random()*42)}-${String(Math.floor(Math.random()*12)+1).padStart(2,'0')}-${String(Math.floor(Math.random()*28)+1).padStart(2,'0')}`,
+          phone: `(${Math.floor(Math.random()*800)+200}) ${Math.floor(Math.random()*899)+100}-${Math.floor(Math.random()*8999)+1000}`,
+          email: `${fn.toLowerCase()}.${ln.toLowerCase()}@example.com`,
+          location: rand(cities),
+          occupation: rand(jobs)
+        };
+      });
+
+      document.getElementById('output').innerHTML = currentData.slice(0, 50).map(p => `
+        <div class="card">
+          <div class="row"><span class="label">#${p.id} Name:</span> ${p.name}</div>
+          <div class="row"><span class="label">Test SSN:</span> ${p.ssn} | <span class="label">DOB:</span> ${p.dob}</div>
+          <div class="row"><span class="label">Phone:</span> ${p.phone}</div>
+          <div class="row"><span class="label">Email:</span> ${p.email}</div>
+          <div class="row"><span class="label">Location:</span> ${p.location} | <span class="label">Job:</span> ${p.occupation}</div>
+        </div>
+      `).join('');
+    }
+
+    function downloadJSON() {
+      if (!currentData.length) generate();
+      const blob = new Blob([JSON.stringify(currentData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'test_identities.json';
+      a.click();
+    }
+
+    generate();
+  </script>
+</body>
+</html>
